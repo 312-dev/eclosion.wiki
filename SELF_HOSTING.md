@@ -4,31 +4,31 @@ Complete guide for deploying Eclosion on your own infrastructure outside of Rail
 
 ## Table of Contents
 
-- [System Requirements](#system-requirements)
-- [Quick Start with Docker](#quick-start-with-docker)
-- [Platform-Specific Guides](#platform-specific-guides)
-  - [DigitalOcean](#digitalocean)
-  - [AWS](#aws)
-  - [Google Cloud Run](#google-cloud-run)
-  - [Kubernetes](#kubernetes)
-  - [Synology NAS](#synology-nas)
-  - [Raspberry Pi](#raspberry-pi)
-  - [Unraid](#unraid)
-  - [Portainer](#portainer)
-- [Reverse Proxy Setup](#reverse-proxy-setup)
-  - [Nginx with Let's Encrypt](#nginx-with-lets-encrypt)
-  - [Traefik](#traefik)
-  - [Caddy](#caddy)
-- [Data Management](#data-management)
-  - [Persistent Storage](#persistent-storage)
-  - [Backup Strategies](#backup-strategies)
-  - [Migration](#migration)
-- [Monitoring & Maintenance](#monitoring--maintenance)
-- [Security Hardening](#security-hardening)
-- [Troubleshooting](#troubleshooting)
-- [Environment Variables Reference](#environment-variables-reference)
+*   [System Requirements](#system-requirements)
+*   [Quick Start with Docker](#quick-start-with-docker)
+*   [Platform-Specific Guides](#platform-specific-guides)
+    *   [DigitalOcean](#digitalocean)
+    *   [AWS](#aws)
+    *   [Google Cloud Run](#google-cloud-run)
+    *   [Kubernetes](#kubernetes)
+    *   [Synology NAS](#synology-nas)
+    *   [Raspberry Pi](#raspberry-pi)
+    *   [Unraid](#unraid)
+    *   [Portainer](#portainer)
+*   [Reverse Proxy Setup](#reverse-proxy-setup)
+    *   [Nginx with Let's Encrypt](#nginx-with-lets-encrypt)
+    *   [Traefik](#traefik)
+    *   [Caddy](#caddy)
+*   [Data Management](#data-management)
+    *   [Persistent Storage](#persistent-storage)
+    *   [Backup Strategies](#backup-strategies)
+    *   [Migration](#migration)
+*   [Monitoring & Maintenance](#monitoring--maintenance)
+*   [Security Hardening](#security-hardening)
+*   [Troubleshooting](#troubleshooting)
+*   [Environment Variables Reference](#environment-variables-reference)
 
----
+***
 
 ## System Requirements
 
@@ -43,15 +43,15 @@ Complete guide for deploying Eclosion on your own infrastructure outside of Rail
 
 ### Software Requirements
 
-- Docker 20.10+ with Docker Compose v2
-- OR Python 3.11+ and Node.js 20+ (for bare metal)
+*   Docker 20.10+ with Docker Compose v2
+*   OR Python 3.11+ and Node.js 20+ (for bare metal)
 
 ### Network Requirements
 
-- Outbound HTTPS (443) to `api.monarchmoney.com`
-- Inbound port of your choice (default: 5001)
+*   Outbound HTTPS (443) to `api.monarchmoney.com`
+*   Inbound port of your choice (default: 5001)
 
----
+***
 
 ## Quick Start with Docker
 
@@ -102,10 +102,11 @@ services:
 ```
 
 Available image tags:
-- `ghcr.io/graysoncadams/eclosion:1.0.0` - Specific version (recommended for production)
-- `ghcr.io/graysoncadams/eclosion:1.0` - Latest patch of minor version
 
----
+*   `ghcr.io/graysoncadams/eclosion:1.0.0` - Specific version (recommended for production)
+*   `ghcr.io/graysoncadams/eclosion:1.0` - Latest patch of minor version
+
+***
 
 ## Platform-Specific Guides
 
@@ -113,14 +114,14 @@ Available image tags:
 
 #### Using DigitalOcean App Platform
 
-1. Go to [DigitalOcean App Platform](https://cloud.digitalocean.com/apps)
-2. Click **Create App** → **Container Registry**
-3. Enter image: `ghcr.io/graysoncadams/eclosion:1.0.0`
-4. Configure:
-   - HTTP Port: `5001`
-   - Add environment variable: `INSTANCE_SECRET`
-5. Add a volume mounted to `/app/state`
-6. Deploy
+1.  Go to [DigitalOcean App Platform](https://cloud.digitalocean.com/apps)
+2.  Click **Create App** → **Container Registry**
+3.  Enter image: `ghcr.io/graysoncadams/eclosion:1.0.0`
+4.  Configure:
+    *   HTTP Port: `5001`
+    *   Add environment variable: `INSTANCE_SECRET`
+5.  Add a volume mounted to `/app/state`
+6.  Deploy
 
 #### Using a Droplet
 
@@ -166,71 +167,71 @@ ufw allow 5001/tcp
 
 #### Using ECS with Fargate
 
-1. **Create ECS Cluster:**
-   ```bash
-   aws ecs create-cluster --cluster-name eclosion-cluster
-   ```
+1.  **Create ECS Cluster:**
+    ```bash
+    aws ecs create-cluster --cluster-name eclosion-cluster
+    ```
 
-2. **Create Task Definition** (`task-definition.json`):
-   ```json
-   {
-     "family": "eclosion",
-     "networkMode": "awsvpc",
-     "requiresCompatibilities": ["FARGATE"],
-     "cpu": "256",
-     "memory": "512",
-     "containerDefinitions": [
-       {
-         "name": "eclosion",
-         "image": "ghcr.io/graysoncadams/eclosion:1.0.0",
-         "portMappings": [
-           {
-             "containerPort": 5001,
-             "protocol": "tcp"
-           }
-         ],
-         "environment": [
-           {
-             "name": "INSTANCE_SECRET",
-             "value": "your-secret-here"
-           }
-         ],
-         "mountPoints": [
-           {
-             "sourceVolume": "eclosion-data",
-             "containerPath": "/app/state"
-           }
-         ],
-         "healthCheck": {
-           "command": ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:5001/health')\""],
-           "interval": 30,
-           "timeout": 5,
-           "retries": 3
-         }
-       }
-     ],
-     "volumes": [
-       {
-         "name": "eclosion-data",
-         "efsVolumeConfiguration": {
-           "fileSystemId": "fs-xxxxxxxx"
-         }
-       }
-     ]
-   }
-   ```
+2.  **Create Task Definition** (`task-definition.json`):
+    ```json
+    {
+      "family": "eclosion",
+      "networkMode": "awsvpc",
+      "requiresCompatibilities": ["FARGATE"],
+      "cpu": "256",
+      "memory": "512",
+      "containerDefinitions": [
+        {
+          "name": "eclosion",
+          "image": "ghcr.io/graysoncadams/eclosion:1.0.0",
+          "portMappings": [
+            {
+              "containerPort": 5001,
+              "protocol": "tcp"
+            }
+          ],
+          "environment": [
+            {
+              "name": "INSTANCE_SECRET",
+              "value": "your-secret-here"
+            }
+          ],
+          "mountPoints": [
+            {
+              "sourceVolume": "eclosion-data",
+              "containerPath": "/app/state"
+            }
+          ],
+          "healthCheck": {
+            "command": ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:5001/health')\""],
+            "interval": 30,
+            "timeout": 5,
+            "retries": 3
+          }
+        }
+      ],
+      "volumes": [
+        {
+          "name": "eclosion-data",
+          "efsVolumeConfiguration": {
+            "fileSystemId": "fs-xxxxxxxx"
+          }
+        }
+      ]
+    }
+    ```
 
-3. **Register and Run:**
-   ```bash
-   aws ecs register-task-definition --cli-input-json file://task-definition.json
-   aws ecs create-service \
-     --cluster eclosion-cluster \
-     --service-name eclosion \
-     --task-definition eclosion \
-     --desired-count 1 \
-     --launch-type FARGATE \
-     --network-configuration "awsvpcConfiguration={subnets=[subnet-xxx],securityGroups=[sg-xxx],assignPublicIp=ENABLED}"
-   ```
+3.  **Register and Run:**
+    ```bash
+    aws ecs register-task-definition --cli-input-json file://task-definition.json
+    aws ecs create-service \
+      --cluster eclosion-cluster \
+      --service-name eclosion \
+      --task-definition eclosion \
+      --desired-count 1 \
+      --launch-type FARGATE \
+      --network-configuration "awsvpcConfiguration={subnets=[subnet-xxx],securityGroups=[sg-xxx],assignPublicIp=ENABLED}"
+    ```
 
 #### Using EC2
 
@@ -383,6 +384,7 @@ spec:
 ```
 
 Apply with:
+
 ```bash
 kubectl apply -f eclosion-deployment.yaml
 ```
@@ -391,15 +393,15 @@ kubectl apply -f eclosion-deployment.yaml
 
 #### Using Container Manager (DSM 7.2+)
 
-1. Open **Container Manager** → **Registry**
-2. Search for `ghcr.io/graysoncadams/eclosion`
-3. Download the `1.0.0` tag
-4. Go to **Container** → **Create**
-5. Configure:
-   - **Port**: Local 5001 → Container 5001
-   - **Volume**: Create folder `/docker/eclosion` → Mount to `/app/state`
-   - **Environment**: Add `INSTANCE_SECRET=your-secret`
-6. Apply and start
+1.  Open **Container Manager** → **Registry**
+2.  Search for `ghcr.io/graysoncadams/eclosion`
+3.  Download the `1.0.0` tag
+4.  Go to **Container** → **Create**
+5.  Configure:
+    *   **Port**: Local 5001 → Container 5001
+    *   **Volume**: Create folder `/docker/eclosion` → Mount to `/app/state`
+    *   **Environment**: Add `INSTANCE_SECRET=your-secret`
+6.  Apply and start
 
 #### Using Docker via SSH
 
@@ -460,22 +462,22 @@ docker compose up -d
 
 ### Unraid
 
-1. Go to **Docker** → **Add Container**
-2. Configure:
-   - **Repository**: `ghcr.io/graysoncadams/eclosion:1.0.0`
-   - **Port Mapping**: Host `5001` → Container `5001`
-   - **Path**: `/mnt/user/appdata/eclosion` → `/app/state`
-   - **Variable**: `INSTANCE_SECRET` = your secret
-   - **Variable**: `TZ` = your timezone
-3. Apply
+1.  Go to **Docker** → **Add Container**
+2.  Configure:
+    *   **Repository**: `ghcr.io/graysoncadams/eclosion:1.0.0`
+    *   **Port Mapping**: Host `5001` → Container `5001`
+    *   **Path**: `/mnt/user/appdata/eclosion` → `/app/state`
+    *   **Variable**: `INSTANCE_SECRET` = your secret
+    *   **Variable**: `TZ` = your timezone
+3.  Apply
 
 Or use Community Applications to install if a template is available.
 
 ### Portainer
 
-1. Go to **Stacks** → **Add Stack**
-2. Name: `eclosion`
-3. Paste this docker-compose:
+1.  Go to **Stacks** → **Add Stack**
+2.  Name: `eclosion`
+3.  Paste this docker-compose:
 
 ```yaml
 services:
@@ -495,9 +497,9 @@ volumes:
   eclosion_data:
 ```
 
-4. Deploy the stack
+4.  Deploy the stack
 
----
+***
 
 ## Reverse Proxy Setup
 
@@ -561,6 +563,7 @@ server {
 ```
 
 Enable and reload:
+
 ```bash
 sudo ln -s /etc/nginx/sites-available/eclosion /etc/nginx/sites-enabled/
 sudo nginx -t
@@ -655,7 +658,7 @@ volumes:
   caddy_config:
 ```
 
----
+***
 
 ## Data Management
 
@@ -663,13 +666,11 @@ volumes:
 
 All application data is stored in `/app/state` inside the container:
 
-```
-/app/state/
-├── credentials.json.enc    # Encrypted Monarch credentials
-├── settings.json           # User preferences
-├── mappings.json           # Category mappings
-└── sync_state.json         # Sync status and history
-```
+    /app/state/
+    ├── credentials.json.enc    # Encrypted Monarch credentials
+    ├── settings.json           # User preferences
+    ├── mappings.json           # Category mappings
+    └── sync_state.json         # Sync status and history
 
 **Important:** Always mount a volume to `/app/state` to persist data across container restarts.
 
@@ -712,39 +713,39 @@ rm -rf "$BACKUP_DIR" "$BACKUP_DIR.tar.gz"
 
 #### Moving to a New Server
 
-1. **On the old server:**
-   ```bash
-   # Stop the container
-   docker compose stop eclosion
+1.  **On the old server:**
+    ```bash
+    # Stop the container
+    docker compose stop eclosion
 
-   # Create backup
-   docker compose cp eclosion:/app/state ./eclosion-migration
+    # Create backup
+    docker compose cp eclosion:/app/state ./eclosion-migration
 
-   # Compress for transfer
-   tar -czf eclosion-migration.tar.gz eclosion-migration
-   ```
+    # Compress for transfer
+    tar -czf eclosion-migration.tar.gz eclosion-migration
+    ```
 
-2. **Transfer to new server:**
-   ```bash
-   scp eclosion-migration.tar.gz user@new-server:/opt/eclosion/
-   ```
+2.  **Transfer to new server:**
+    ```bash
+    scp eclosion-migration.tar.gz user@new-server:/opt/eclosion/
+    ```
 
-3. **On the new server:**
-   ```bash
-   cd /opt/eclosion
-   tar -xzf eclosion-migration.tar.gz
+3.  **On the new server:**
+    ```bash
+    cd /opt/eclosion
+    tar -xzf eclosion-migration.tar.gz
 
-   # Start container with migrated data
-   docker compose up -d
+    # Start container with migrated data
+    docker compose up -d
 
-   # Restore data into container
-   docker compose cp eclosion-migration/. eclosion:/app/state/
+    # Restore data into container
+    docker compose cp eclosion-migration/. eclosion:/app/state/
 
-   # Restart to pick up restored data
-   docker compose restart eclosion
-   ```
+    # Restart to pick up restored data
+    docker compose restart eclosion
+    ```
 
----
+***
 
 ## Monitoring & Maintenance
 
@@ -759,12 +760,12 @@ curl http://localhost:5001/health
 
 ### Monitoring with Uptime Kuma
 
-1. Deploy [Uptime Kuma](https://github.com/louislam/uptime-kuma)
-2. Add a new monitor:
-   - Type: HTTP(s)
-   - URL: `http://eclosion:5001/health`
-   - Expected status: 200
-   - Check interval: 60s
+1.  Deploy [Uptime Kuma](https://github.com/louislam/uptime-kuma)
+2.  Add a new monitor:
+    *   Type: HTTP(s)
+    *   URL: `http://eclosion:5001/health`
+    *   Expected status: 200
+    *   Check interval: 60s
 
 ### Log Management
 
@@ -797,7 +798,7 @@ services:
     command: eclosion  # Only update eclosion container
 ```
 
----
+***
 
 ## Security Hardening
 
@@ -850,7 +851,7 @@ RATE_LIMIT_DAILY=1000    # Requests per day per IP
 RATE_LIMIT_HOURLY=200    # Requests per hour per IP
 ```
 
----
+***
 
 ## Troubleshooting
 
@@ -918,7 +919,7 @@ docker volume rm eclosion_data
 docker compose up -d
 ```
 
----
+***
 
 ## Environment Variables Reference
 
@@ -942,9 +943,9 @@ docker compose up -d
 | `MONARCH_MONEY_PASSWORD` | Pre-configured password (bypasses encryption) |
 | `MFA_SECRET_KEY` | TOTP secret for auto-MFA |
 
----
+***
 
 ## Getting Help
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/graysoncadams/eclosion-for-monarch/issues)
-- **Security Issues**: See [SECURITY.md](../SECURITY.md) for responsible disclosure
+*   **GitHub Issues**: [Report bugs or request features](https://github.com/graysoncadams/eclosion-for-monarch/issues)
+*   **Security Issues**: See [SECURITY.md](../SECURITY.md) for responsible disclosure
